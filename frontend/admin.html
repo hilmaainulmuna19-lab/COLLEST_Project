@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Area Organizer — COLLEST</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/tiles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/admin.css">
+  <link rel="icon" type="image/png" href="assets/collest-logo.png">
+</head>
+<body style="background-color: #f1f5f9;">
+
+  <!-- Header Admin -->
+  <header class="header">
+    <div class="container header__inner">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <a href="index.html" class="header__brand" aria-label="Kembali ke Beranda">
+          <img src="assets/collest-logo.png" alt="Logo COLLEST" class="header__logo-img">
+          <div class="header__brand-text">
+            <span class="header__brand-name">COLLEST</span>
+            <span class="header__brand-tagline">Area Organizer</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="header__actions" id="adminActions" hidden>
+        <a href="index.html" class="btn btn--secondary btn--sm">
+          &larr; Kembali ke Website Utama
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layar terkunci untuk selain akun panitia -->
+  <section id="adminGate" class="container" style="padding: 5rem var(--space-md); text-align:center;" hidden>
+    <h1 style="font-size:1.6rem; font-weight:800; color:var(--color-charcoal-dark);">Area Organizer terkunci</h1>
+    <p id="gateText" style="margin:.75rem auto 1.5rem; max-width:420px; color:var(--color-text-muted); line-height:1.6;"></p>
+    <a id="gateLogin" href="index.html?login=1" class="btn btn--primary">Masuk</a>
+    <a href="index.html" class="btn btn--secondary">Kembali ke Beranda</a>
+  </section>
+
+  <main id="adminMain" class="container" style="padding: 2rem var(--space-md) 4rem;" hidden>
+    <div class="callout callout--demo" style="margin-bottom: 2rem;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem; color: #92400e;">
+        Data dari Database COLLEST
+      </h3>
+      <p style="line-height: 1.5; font-size: 0.9rem;">
+        Semua yang tampil di halaman ini dibaca dan disimpan ke database MySQL. Akses dibatasi akun dengan role organizer dan diperiksa ulang oleh server pada setiap permintaan.
+      </p>
+    </div>
+
+    <!-- Quick Stats Cards (dihitung dari database) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2.5rem;">
+      <div class="card" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Event Dibuka</span>
+        <div id="statOpenEvents" style="font-size: 2rem; font-weight: 900; color: var(--color-primary); margin: 0.35rem 0;">0</div>
+        <span style="font-size: 0.775rem; color: var(--color-text-muted);">Menerima pendaftaran</span>
+      </div>
+      <div class="card" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Event Ditutup</span>
+        <div id="statClosedEvents" style="font-size: 2rem; font-weight: 900; color: var(--color-primary); margin: 0.35rem 0;">0</div>
+        <span style="font-size: 0.775rem; color: var(--color-text-muted);">Status ditutup / lewat deadline</span>
+      </div>
+      <div class="card" style="padding: 1.25rem; border-color: var(--color-accent-blue);">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-accent-blue); text-transform: uppercase;">Total Pendaftar</span>
+        <div id="statRegistrations" style="font-size: 2rem; font-weight: 900; color: var(--color-accent-blue); margin: 0.35rem 0;">0</div>
+        <span style="font-size: 0.775rem; color: var(--color-text-muted);">Seluruh pendaftaran kepanitiaan</span>
+      </div>
+      <div class="card" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Menunggu Tinjauan</span>
+        <div id="statPending" style="font-size: 2rem; font-weight: 900; color: var(--color-primary); margin: 0.35rem 0;">0</div>
+        <span style="font-size: 0.775rem; color: var(--color-text-muted);">Pendaftar berstatus menunggu</span>
+      </div>
+      <div class="card" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Vendor Aktif</span>
+        <div id="statVendors" style="font-size: 2rem; font-weight: 900; color: var(--color-primary); margin: 0.35rem 0;">0</div>
+        <span style="font-size: 0.775rem; color: var(--color-text-muted);">Tampil di katalog</span>
+      </div>
+      <div class="card" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Pesanan Vendor</span>
+        <div id="statOrders" style="font-size: 2rem; font-weight: 900; color: var(--color-primary); margin: 0.35rem 0;">0</div>
+        <span id="statOrdersSub" style="font-size: 0.775rem; color: var(--color-text-muted);">Belum diproses: 0</span>
+      </div>
+    </div>
+
+    <nav class="admin-nav" aria-label="Loncat ke bagian">
+      <a href="#secRegistrations">1. Pendaftaran</a>
+      <a href="#secEvents">2. Event</a>
+      <a href="#secVendors">3. Vendor</a>
+      <a href="#secOrders">4. Pesanan Vendor</a>
+      <a href="#secVcats">5. Kategori Vendor</a>
+      <a href="#secLogs">6. Log Aktivitas</a>
+    </nav>
+
+    <!-- 1. Pendaftaran kepanitiaan -->
+    <div class="calc-card" id="secRegistrations" style="margin-bottom: 2rem;">
+      <div style="margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--color-primary);">1. Pendaftaran Kepanitiaan</h2>
+        <p style="font-size: 0.875rem; color: var(--color-text-muted);">
+          Setiap mahasiswa yang mendaftar lewat halaman Cari Event tercatat di sini. Ubah statusnya menjadi diterima atau ditolak.
+        </p>
+      </div>
+      <div class="admin-filters">
+        <select id="regFilterEvent" class="form-select" aria-label="Filter event"><option value="">Semua event</option></select>
+        <select id="regFilterStatus" class="form-select" aria-label="Filter status">
+          <option value="">Semua status</option>
+          <option value="pending">Menunggu</option>
+          <option value="accepted">Diterima</option>
+          <option value="rejected">Ditolak</option>
+        </select>
+        <input id="regSearch" class="form-input" type="search" placeholder="Cari nama, NIM, atau kode" aria-label="Cari pendaftar">
+      </div>
+      <div class="table-responsive">
+        <table class="table" id="adminRegistrationsTable">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama</th>
+              <th>NIM</th>
+              <th>Event</th>
+              <th>Divisi / Bagian</th>
+              <th>Alasan</th>
+              <th>Waktu</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminRegistrationsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. Katalog event -->
+    <div class="calc-card" id="secEvents" style="margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--color-primary);">2. Manajemen Katalog Event</h2>
+          <p style="font-size: 0.875rem; color: var(--color-text-muted);">
+            Daftar event yang ditampilkan pada pengunjung. Tambah, edit, tutup/buka, atau hapus event.
+          </p>
+        </div>
+        <button id="openAddEventModalBtn" class="btn btn--primary btn--sm">+ Tambah Event Baru</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table" id="adminEventsTable">
+          <thead>
+            <tr>
+              <th style="width: 25%;">Judul Event</th>
+              <th style="width: 12%;">Kategori</th>
+              <th style="width: 20%;">Penyelenggara &amp; Lokasi</th>
+              <th style="width: 15%;">Tanggal</th>
+              <th style="width: 13%;">Status</th>
+              <th style="width: 15%;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminEventsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Vendor -->
+    <div class="calc-card" id="secVendors" style="margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--color-primary);">3. Manajemen Vendor</h2>
+          <p style="font-size: 0.875rem; color: var(--color-text-muted);">
+            Katalog vendor beserta paket/layanan dan harganya. Vendor nonaktif tidak tampil di halaman Cari Vendor.
+          </p>
+        </div>
+        <button id="openVendorModalBtn" class="btn btn--primary btn--sm">+ Tambah Vendor</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table" id="adminVendorsTable">
+          <thead>
+            <tr>
+              <th style="width: 24%;">Vendor</th>
+              <th style="width: 16%;">Kategori</th>
+              <th style="width: 18%;">Area layanan</th>
+              <th style="width: 16%;">Paket</th>
+              <th style="width: 9%;">Status</th>
+              <th style="width: 17%;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminVendorsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Pesanan vendor -->
+    <div class="calc-card" id="secOrders" style="margin-bottom: 2rem;">
+      <div style="margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--color-primary);">4. Pesanan Vendor</h2>
+        <p style="font-size: 0.875rem; color: var(--color-text-muted);">
+          Pesanan yang dikirim pengguna yang login lewat halaman Cari Vendor. Perbarui status komunikasi dengan vendor.
+        </p>
+      </div>
+      <div class="admin-filters">
+        <select id="orderFilterStatus" class="form-select" aria-label="Filter status pesanan">
+          <option value="">Semua status</option>
+          <option value="sent">Terkirim</option>
+          <option value="contacted">Dihubungi</option>
+          <option value="confirmed">Dikonfirmasi</option>
+          <option value="cancelled">Dibatalkan</option>
+        </select>
+      </div>
+      <div class="table-responsive">
+        <table class="table" id="adminOrdersTable">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Pemesan</th>
+              <th>Acara</th>
+              <th>Vendor dipesan</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrdersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. Kategori vendor -->
+    <div class="calc-card" id="secVcats" style="margin-bottom: 2rem;">
+      <div style="margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--color-primary);">5. Kategori Vendor</h2>
+        <p style="font-size: 0.875rem; color: var(--color-text-muted);">
+          Jenis vendor yang muncul di pilihan kebutuhan. Kategori yang masih dipakai vendor tidak bisa dihapus.
+        </p>
+      </div>
+      <form id="vcatForm" class="admin-inline" novalidate>
+        <input id="vcatName" class="form-input" type="text" maxlength="60" placeholder="Nama kategori baru" aria-label="Nama kategori" required>
+        <input id="vcatHint" class="form-input" type="text" maxlength="80" placeholder="Keterangan singkat (opsional)" aria-label="Keterangan">
+        <button type="submit" class="btn btn--primary btn--sm">+ Tambah Kategori</button>
+      </form>
+      <div class="table-responsive">
+        <table class="table" id="adminVcatsTable">
+          <thead>
+            <tr>
+              <th style="width: 32%;">Kategori</th>
+              <th style="width: 32%;">Keterangan</th>
+              <th style="width: 14%;">Jumlah vendor</th>
+              <th style="width: 22%;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminVcatsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. Log aktivitas -->
+    <div class="calc-card" id="secLogs">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--color-primary);">6. Log Aktivitas</h2>
+          <p style="font-size: 0.875rem; color: var(--color-text-muted);">15 aktivitas pengelolaan terbaru oleh panitia.</p>
+        </div>
+        <button id="refreshLogsBtn" class="btn btn--secondary btn--sm" type="button">Muat ulang</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table" id="adminLogsTable">
+          <thead>
+            <tr>
+              <th style="width: 20%;">Waktu</th>
+              <th style="width: 16%;">Oleh</th>
+              <th style="width: 22%;">Aksi</th>
+              <th style="width: 42%;">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="adminLogsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: Tambah / Edit Event -->
+  <dialog id="addEventModal" class="modal">
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <h3 id="eventModalTitle" class="modal__title">Tambah Event Baru</h3>
+        <button id="closeAddEventModalBtn" class="modal__close" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal__body">
+        <form id="addEventForm" novalidate>
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label for="newEventTitle" class="form-label">Judul Event <span class="req">*</span></label>
+            <input type="text" id="newEventTitle" class="form-input" maxlength="150" placeholder="Contoh: Seminar Nasional AI 2026" required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
+            <div class="form-group">
+              <label for="newEventCategory" class="form-label">Kategori <span class="req">*</span></label>
+              <select id="newEventCategory" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="newEventStatus" class="form-label">Status</label>
+              <select id="newEventStatus" class="form-select">
+                <option value="published">Dipublikasikan (Terbuka)</option>
+                <option value="closed">Ditutup</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
+            <div class="form-group">
+              <label for="newEventOrganizer" class="form-label">Penyelenggara <span class="req">*</span></label>
+              <input type="text" id="newEventOrganizer" class="form-input" maxlength="100" placeholder="BEM / Himpunan" required>
+            </div>
+            <div class="form-group">
+              <label for="newEventLocation" class="form-label">Lokasi / Kampus <span class="req">*</span></label>
+              <input type="text" id="newEventLocation" class="form-input" maxlength="200" placeholder="Auditorium Kampus" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
+            <div class="form-group">
+              <label for="newEventStartsAt" class="form-label">Tanggal Pelaksanaan <span class="req">*</span></label>
+              <input type="date" id="newEventStartsAt" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label for="newEventDeadline" class="form-label">Deadline Pendaftaran <span class="req">*</span></label>
+              <input type="date" id="newEventDeadline" class="form-input" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
+            <div class="form-group">
+              <label for="newEventStartTime" class="form-label">Jam Mulai <small style="font-weight:400;">(opsional)</small></label>
+              <input type="time" id="newEventStartTime" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="newEventEndTime" class="form-label">Jam Selesai <small style="font-weight:400;">(opsional)</small></label>
+              <input type="time" id="newEventEndTime" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label for="newEventDivisions" class="form-label">Divisi &amp; Bagian</label>
+            <textarea id="newEventDivisions" class="form-textarea" rows="4">Acara: MC, Pengatur Rundown</textarea>
+            <span style="font-size:.775rem; color:var(--color-text-muted);">Satu divisi per baris, format <code>Nama Divisi [kuota]: Bagian1 | Benefit1; Benefit2, Bagian2</code>. <code>[kuota]</code> dan benefit boleh dihilangkan.</span>
+          </div>
+
+          <p id="addEventError" style="display:none; color:#b91c1c; font-size:.85rem; margin-bottom:.75rem;"></p>
+
+          <div class="form-group" style="margin-bottom: 1.25rem;">
+            <label for="newEventDesc" class="form-label">Deskripsi Singkat Event</label>
+            <textarea id="newEventDesc" class="form-textarea" rows="3" placeholder="Jelaskan ringkasan acara..."></textarea>
+          </div>
+
+          <button id="eventSubmitBtn" type="submit" class="btn btn--primary btn--full">Simpan Event</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: Tambah / Edit Vendor -->
+  <dialog id="vendorModal" class="modal">
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <h3 id="vendorModalTitle" class="modal__title">Tambah Vendor</h3>
+        <button id="closeVendorModalBtn" class="modal__close" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal__body">
+        <form id="vendorForm" novalidate>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
+            <div class="form-group">
+              <label for="vName" class="form-label">Nama Vendor <span class="req">*</span></label>
+              <input type="text" id="vName" class="form-input" maxlength="120" required>
+            </div>
+            <div class="form-group">
+              <label for="vCategory" class="form-label">Kategori <span class="req">*</span></label>
+              <select id="vCategory" class="form-select" required></select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
+            <div class="form-group">
+              <label for="vOwner" class="form-label">Nama Pemilik <span class="req">*</span></label>
+              <input type="text" id="vOwner" class="form-input" maxlength="80" required>
+            </div>
+            <div class="form-group">
+              <label for="vPricing" class="form-label">Sistem Harga <span class="req">*</span></label>
+              <input type="text" id="vPricing" class="form-input" maxlength="100" placeholder="Per paket / per porsi" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label for="vAddress" class="form-label">Alamat <span class="req">*</span></label>
+            <input type="text" id="vAddress" class="form-input" maxlength="255" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label for="vReady" class="form-label">Jam Ready <span class="req">*</span></label>
+            <input type="text" id="vReady" class="form-input" maxlength="150" placeholder="Setiap hari, 06.00 - 20.00 WIB" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <span class="form-label">Area Layanan <span class="req">*</span></span>
+            <div id="vAreas" class="check-grid"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label for="vPackages" class="form-label">Paket / Layanan &amp; Harga <span class="req">*</span></label>
+            <textarea id="vPackages" class="form-textarea" rows="5" placeholder="Nasi Box Hemat | 22000 | box | Min. 50 box"></textarea>
+            <span class="muted-sm">Satu paket per baris: <code>Nama | harga | satuan | catatan | penanda</code>. Catatan dan penanda boleh dihilangkan. Penanda: <code>overtime</code> (tambahan jam, tidak masuk pencarian harga) atau <code>nonaktif</code> (sementara tidak tersedia).</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label for="vSpecs" class="form-label">Spesifikasi</label>
+            <textarea id="vSpecs" class="form-textarea" rows="3" placeholder="Satu butir spesifikasi per baris"></textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label for="vTerms" class="form-label">Syarat Pemesanan <span class="req">*</span></label>
+            <textarea id="vTerms" class="form-textarea" rows="2" placeholder="Pesan minimal H-3 · DP 30%" required></textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label for="vDefaultSpecs" class="form-label">Template Spesifikasi Pesanan</label>
+            <textarea id="vDefaultSpecs" class="form-textarea" rows="3" placeholder="Teks awal di kolom spesifikasi saat pengguna memesan"></textarea>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:.45rem; font-size:.875rem; font-weight:600; margin-bottom:.85rem;">
+            <input type="checkbox" id="vActive" checked> Aktif (tampil di halaman Cari Vendor)
+          </label>
+
+          <p id="vendorError" style="display:none; color:#b91c1c; font-size:.85rem; margin-bottom:.75rem;" role="alert"></p>
+          <button id="vendorSubmitBtn" type="submit" class="btn btn--primary btn--full">Simpan Vendor</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/pages/admin.js"></script>
+</body>
+</html>

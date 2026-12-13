@@ -1,0 +1,168 @@
+erDiagram
+    users ||--o{ applications : "mendaftar"
+    users ||--o{ applications : "meninjau (reviewed_by)"
+    users ||--o{ events : "membuat (created_by)"
+    users ||--o{ vendor_orders : "memesan"
+    users ||--o{ rundowns : "memiliki"
+    users ||--o{ activity_logs : "melakukan"
+    event_categories ||--o{ events : "mengelompokkan"
+    events ||--o{ committee_divisions : "punya"
+    committee_divisions ||--o{ committee_roles : "punya"
+    committee_roles ||--o{ role_benefits : "punya"
+    committee_roles ||--o{ applications : "dilamar"
+    events |o--o{ rundowns : "opsional"
+    rundowns ||--o{ rundown_sessions : "berisi"
+    rundowns |o--o{ vendor_orders : "dilampirkan"
+    vendor_categories ||--o{ vendors : "mengelompokkan"
+    vendors ||--o{ vendor_packages : "menawarkan"
+    vendors ||--o{ vendor_specs : "punya"
+    vendors ||--o{ vendor_service_areas : "melayani"
+    service_areas ||--o{ vendor_service_areas : "dilayani"
+    vendor_orders ||--|{ vendor_order_items : "berisi"
+    vendors ||--o{ vendor_order_items : "dipesan"
+    vendor_packages ||--o{ vendor_order_items : "dipilih"
+
+    users {
+        int id PK
+        varchar username UK
+        varchar email UK
+        varchar nim UK
+        varchar full_name
+        varchar password_hash
+        enum role
+        tinyint is_active
+    }
+    event_categories {
+        int id PK
+        varchar name UK
+        varchar display_name
+    }
+    events {
+        int id PK
+        int category_id FK
+        int created_by FK
+        varchar title
+        varchar organizer_name
+        varchar location
+        date starts_on
+        time start_time
+        time end_time
+        date registration_deadline
+        enum status
+    }
+    committee_divisions {
+        int id PK
+        int event_id FK
+        varchar name
+        int slots
+        int sort_order
+    }
+    committee_roles {
+        int id PK
+        int division_id FK
+        varchar name
+    }
+    role_benefits {
+        int id PK
+        int role_id FK
+        varchar benefit_text
+        int sort_order
+    }
+    applications {
+        int id PK
+        varchar code UK
+        int user_id FK, UK
+        int role_id FK
+        int reviewed_by FK
+        text reason
+        enum status
+    }
+    vendor_categories {
+        int id PK
+        varchar name UK
+        varchar hint
+    }
+    service_areas {
+        int id PK
+        varchar name UK
+    }
+    vendors {
+        int id PK
+        varchar slug UK
+        int category_id FK
+        varchar name
+        varchar owner_name
+        varchar address
+        varchar ready_hours
+        varchar pricing_model
+        text terms
+        text default_specs
+        tinyint is_active
+    }
+    vendor_service_areas {
+        int vendor_id PK, FK
+        int area_id PK, FK
+    }
+    vendor_specs {
+        int id PK
+        int vendor_id FK
+        varchar spec_text
+        int sort_order
+    }
+    vendor_packages {
+        int id PK
+        int vendor_id FK
+        varchar label
+        decimal price
+        varchar unit
+        varchar note
+        tinyint is_overtime
+        tinyint is_available
+    }
+    vendor_orders {
+        int id PK
+        varchar code UK
+        int user_id FK
+        int rundown_id FK
+        varchar event_name
+        varchar event_location
+        date event_date
+        time start_time
+        time end_time
+        int participants
+        enum punctuality
+        enum status
+    }
+    vendor_order_items {
+        int id PK
+        int order_id FK, UK
+        int vendor_id FK, UK
+        int package_id FK
+        decimal price_snapshot
+        text specs
+        text notes
+    }
+    rundowns {
+        int id PK
+        int user_id FK
+        int event_id FK
+        varchar title
+        time start_time
+    }
+    rundown_sessions {
+        int id PK
+        int rundown_id FK
+        varchar title
+        time start_time
+        int duration_minutes
+        varchar pic
+    }
+    activity_logs {
+        bigint id PK
+        int user_id FK
+        varchar action
+        varchar entity_type
+        int entity_id
+        text description
+        datetime created_at
+    }

@@ -1,0 +1,37 @@
+/* ============================================================================
+   COLLEST — fx.css : gaya pendukung animasi (GSAP + ScrollTrigger, Motion, Lenis)
+   Dikendalikan oleh js/shared/fx.js. Tanpa JavaScript/library, halaman tetap tampil normal.
+   ============================================================================ */
+
+/* ---------- Lenis (smooth scroll) ---------- */
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }   /* base.css memakai scroll-behavior: smooth; Lenis harus memegang kendali */
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent], .lenis [data-lenis-prevent-wheel], .lenis [data-lenis-prevent-touch] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ---------- Judul per kata (GSAP) ---------- */
+.fx-word { display: inline-block; will-change: transform, opacity; }
+/* Sembunyikan judul sesaat sampai fx.js siap, supaya tidak berkedip. Kelas dilepas otomatis (maks. 2,5 dtk). */
+.fx-hold :is(.hero__title, .page-title, .about__title, .finder__title, [data-split]) { visibility: hidden; }
+
+/* ---------- Card masuk (Motion) ---------- */
+.fx-pre { opacity: 0; }
+
+/* ---------- Hover card (Motion mengatur translateY + scale; CSS mengatur shadow & border) ---------- */
+.fx-motion .card, .fx-motion .ev-card, .fx-motion .fr-card { will-change: auto; }
+.fx-motion .card { transition: border-color 180ms ease, box-shadow 180ms ease; }
+.fx-motion .card:hover, .fx-motion .ev-card:hover { transform: none; }
+.fx-motion .ev-card { transition: box-shadow 220ms ease; }
+.fx-motion .fr-card { box-shadow: var(--shadow-sm); }
+.fx-motion .fr-card:hover { box-shadow: 0 18px 34px -16px rgba(15, 45, 91, 0.35); }
+.fx-motion .card:hover { box-shadow: 0 18px 34px -16px rgba(15, 45, 91, 0.35); }
+
+/* ---------- Tombol & elemen interaktif: transisi seragam ---------- */
+:is(.btn, .btn-main, .home-search__btn, .fr-btn, .ev-btn, .ev-join, .acct__btn, .ord-tab):active:not(:disabled) { transform: scale(0.97); }
+:is(.btn, .btn-main, .home-search__btn, .fr-btn, .ev-btn, .ev-join):focus-visible { outline: 3px solid #FF8A3D; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-pre { opacity: 1; }
+  .fx-hold :is(.hero__title, .page-title, .about__title, .finder__title, [data-split]) { visibility: visible; }
+}

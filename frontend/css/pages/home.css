@@ -1,0 +1,170 @@
+/* ==========================================================================
+   COLLEST — Beranda (body.landing)
+   Judul + tagline + login, pencarian event/vendor, penjelasan Collest.
+   Latar tile dan palet sama dengan Cari Event dan Cari Vendor (body.has-tiles).
+   Lebar konten fluid: mengikuti layar, dibatasi --home-max.
+   ========================================================================== */
+
+.landing { --home-max: 920px; }
+.landing [hidden] { display: none !important; }
+
+.home-main {
+  width: 100%;
+  max-width: calc(var(--home-max) + 2 * clamp(1rem, 4vw, 1.5rem));
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 1.5rem) clamp(2.5rem, 7vw, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  width: 100%;
+  padding: clamp(6rem, 14vh, 7.5rem) 0 clamp(1.5rem, 4vh, 2.25rem);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.hero__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 11vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  color: var(--color-charcoal-deep);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.hero__tag {
+  margin-top: clamp(0.35rem, 1vh, 0.6rem);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.1rem, 3.6vw, 1.6rem);
+  line-height: 1.2;
+  color: var(--color-royal-blue);
+}
+.hero__actions { margin-top: clamp(1.1rem, 3vh, 1.75rem); display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.btn-main {
+  padding: 0.8rem clamp(1.8rem, 6vw, 2.6rem);
+  border: 0; border-radius: 14px;
+  background: var(--color-royal-blue); color: #fff;
+  font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 16px 28px -12px rgba(29, 78, 216, 0.65);
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.btn-main:hover { background: var(--color-royal-blue-hover); transform: translateY(-2px); box-shadow: 0 20px 32px -12px rgba(29, 78, 216, 0.7); }
+.btn-main:focus-visible { outline: 3px solid var(--color-tangerine); outline-offset: 3px; }
+.stage__hint { font-size: 0.8rem; line-height: 1.5; color: var(--color-text-muted); }
+
+/* ---------- Pencarian ---------- */
+.home-search {
+  width: 100%; max-width: 620px;
+  display: flex; align-items: center; gap: 0.25rem;
+  padding: 0.4rem;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  box-shadow: 0 18px 40px -16px rgba(16, 19, 23, 0.3), 0 2px 6px rgba(16, 19, 23, 0.05);
+}
+.home-search:focus-within { border-color: var(--color-royal-blue); box-shadow: 0 18px 40px -16px rgba(29, 78, 216, 0.4), var(--ring); }
+.home-search__type {
+  flex: 0 0 auto;
+  border: 0; outline: 0; background: #eef1f8; border-radius: 9999px;
+  padding: 0.6rem 0.9rem; font-weight: 700; color: var(--color-charcoal); cursor: pointer;
+}
+.home-search__input {
+  flex: 1 1 auto; min-width: 0;
+  border: 0; outline: 0; background: transparent;
+  padding: 0.6rem 0.75rem; color: var(--color-text-main);
+}
+.home-search__input::placeholder { color: var(--color-text-light); }
+.home-search__btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 0.4rem;
+  border: 0; cursor: pointer; padding: 0.7rem 1.3rem; border-radius: 9999px;
+  font-weight: 700; color: #fff;
+  background: linear-gradient(180deg, var(--color-charcoal-light), var(--color-charcoal-deep));
+  box-shadow: 0 6px 14px -4px rgba(11, 13, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 150ms ease;
+}
+.home-search__btn:hover { transform: translateY(-1px); }
+.home-search__hint { margin-top: 0.75rem; font-size: 0.8rem; color: var(--color-text-muted); text-align: center; }
+
+@media (max-width: 560px) {
+  .home-search { flex-wrap: wrap; border-radius: 22px; }
+  .home-search__type { order: 1; }
+  .home-search__input { order: 2; flex: 1 1 55%; }
+  .home-search__btn { order: 3; width: 100%; justify-content: center; }
+}
+
+/* ---------- Tentang Collest ---------- */
+.about {
+  width: 100%;
+  margin-top: clamp(2rem, 6vw, 3.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 1.75rem);
+  padding: clamp(1.1rem, 3.5vw, 2rem);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+.about__brand {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.35rem;
+  padding: clamp(1.25rem, 4vw, 2rem) 1rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #dbe7ff 0%, #eef1f8 55%, #ffe3c8 100%);
+  border: 1px solid var(--color-border);
+}
+.about__logo { height: clamp(56px, 12vw, 84px); width: auto; }
+.about__brand-name { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 4vw, 1.7rem); letter-spacing: -0.03em; color: var(--color-charcoal-deep); }
+.about__brand-tag { font-family: var(--font-serif); font-style: italic; color: var(--color-royal-blue); font-size: clamp(0.95rem, 2.6vw, 1.1rem); }
+.about__body { min-width: 0; }
+.about__title { font-size: clamp(1.4rem, 4.2vw, 1.9rem); line-height: 1.15; letter-spacing: -0.03em; color: var(--color-charcoal-deep); margin-bottom: 0.75rem; }
+.about__title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--color-royal-blue); font-size: 1.1em; }
+.about__body p { color: var(--color-text-muted); font-size: clamp(0.9rem, 2.4vw, 1rem); line-height: 1.7; }
+.about__list { list-style: none; margin: 1rem 0; display: grid; gap: 0.7rem; }
+.about__list li { position: relative; padding-left: 1.1rem; color: var(--color-text-muted); font-size: clamp(0.88rem, 2.3vw, 0.96rem); line-height: 1.65; }
+.about__list li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 0.5rem; height: 0.5rem; border-radius: 3px; background: var(--color-tangerine); }
+.about__list strong { color: var(--color-charcoal-dark); }
+.about .about__note { font-size: 0.8rem; color: var(--color-text-light); }
+
+@media (min-width: 760px) {
+  .about { grid-template-columns: minmax(180px, 0.38fr) minmax(0, 1fr); align-items: stretch; }
+}
+
+/* ---------- Akun di header & menu pengguna ---------- */
+.landing .acct__btn { position: relative; }
+.landing .acct__btn.is-user { background: var(--color-tangerine); color: #fff; border-color: transparent; }
+.user-menu { position: absolute; right: max(1.25rem, calc(50% - 548px)); top: calc(100% + 0.45rem); z-index: 60; width: min(230px, calc(100vw - 2rem)); padding: 1rem; background: #fff; border: 1px solid var(--color-border); border-radius: 18px; box-shadow: var(--shadow-lg); }
+.user-menu__name { font-family: var(--font-display); font-weight: 800; color: var(--color-charcoal-dark); overflow-wrap: anywhere; }
+.user-menu__meta { font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 0.8rem; overflow-wrap: anywhere; }
+.user-menu .btn { width: 100%; }
+
+/* ---------- Toast ---------- */
+.toast { position: fixed; left: 50%; bottom: 1.5rem; z-index: 200; transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; max-width: calc(100vw - 2rem); padding: 0.7rem 1.2rem; border-radius: 9999px; background: var(--color-charcoal-dark); color: #fff; font-size: 0.88rem; font-weight: 600; border-bottom: 3px solid var(--color-tangerine); box-shadow: var(--shadow-lg); transition: opacity 220ms ease, transform 220ms ease; }
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Dialog login ---------- */
+.login-dialog { max-width: 420px; }
+
+/* Pilihan role (segmented control) */
+.role-seg { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
+.role-seg legend { padding: 0; margin-bottom: 0.4rem; }
+.role-seg__track { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.25rem; border-radius: 9999px; background: var(--color-royal-blue-subtle, #E6F0FF); border: 1px solid var(--color-royal-blue-border, #c9dcff); }
+.role-seg__opt { position: relative; display: block; cursor: pointer; }
+.role-seg__opt input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.role-seg__opt span { display: flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: 0.35rem 0.6rem; border-radius: 9999px; text-align: center; font-size: 0.85rem; font-weight: 700; line-height: 1.2; color: #0F2D5B; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+.role-seg__opt:hover input:not(:checked) + span { background: rgba(255, 255, 255, 0.65); }
+.role-seg__opt input:checked + span { background: #2F80ED; color: #fff; box-shadow: 0 6px 14px -6px rgba(47, 128, 237, 0.85); }
+.role-seg__opt input:focus-visible + span { outline: 3px solid #FF8A3D; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-main, .home-search__btn { transition: none !important; }
+}
+
+/* Peralihan Masuk <-> Daftar di dialog akun */
+.auth-switch { margin-top: 0.9rem; }
+.auth-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--color-royal-blue); cursor: pointer; text-decoration: underline; }
+.login-dialog .modal__body { max-height: min(78vh, 640px); overflow-y: auto; }

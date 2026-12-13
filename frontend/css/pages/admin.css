@@ -1,0 +1,22 @@
+/* Tambahan khusus Area Organizer (memakai token warna yang sama dengan halaman lain) */
+.toast { position: fixed; left: 50%; bottom: 1.5rem; z-index: 200; transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; max-width: calc(100vw - 2rem); padding: 0.7rem 1.2rem; border-radius: 9999px; background: var(--color-charcoal-dark); color: #fff; font-size: 0.88rem; font-weight: 600; border-bottom: 3px solid var(--color-tangerine); box-shadow: var(--shadow-lg); transition: opacity 220ms ease, transform 220ms ease; }
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+.toast.is-error { background: var(--color-danger, #dc2626); color: #fff; }
+
+.admin-nav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: -1.25rem 0 1.75rem; }
+.admin-nav a { padding: 0.35rem 0.85rem; border-radius: 999px; border: 1px solid var(--color-border); background: #fff; font-size: 0.8rem; font-weight: 700; color: var(--color-royal-blue); text-decoration: none; }
+.admin-nav a:hover { background: var(--color-royal-blue-subtle); }
+
+.admin-filters, .admin-inline { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+.admin-filters .form-select, .admin-filters .form-input, .admin-inline .form-input { width: auto; min-width: 170px; }
+
+.status-select { padding: 0.3rem 0.5rem; border-radius: 8px; border: 1px solid var(--color-border); background: #fff; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.status-select:disabled { opacity: 0.6; cursor: wait; }
+
+.cell-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.muted-sm { font-size: 0.75rem; color: var(--color-text-muted); line-height: 1.5; }
+.check-grid { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.check-grid label { display: flex; gap: 0.35rem; align-items: center; font-size: 0.85rem; }
+
+#addEventModal .modal__body, #vendorModal .modal__body { max-height: 72vh; overflow-y: auto; }
+.reason-cell { max-width: 260px; white-space: pre-wrap; word-break: break-word; }

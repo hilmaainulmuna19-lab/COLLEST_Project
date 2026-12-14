@@ -15,7 +15,7 @@
 --  Email akun adalah alamat fiktif (domain .test).
 --  Skrip ini mengosongkan isi semua tabel dulu, jadi aman dijalankan berulang.
 -- ============================================================================
-USE db_collest;
+USE railway;
 SET NAMES utf8mb4;
 -- Kosongkan data lama (dari anak ke induk, memakai DELETE agar tidak bergantung pada FOREIGN_KEY_CHECKS,
 -- lalu nomor otomatis diulang dari 1 supaya ID di bawah selalu sama).

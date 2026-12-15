@@ -433,11 +433,8 @@ function setupPageTransitions() {
 
 function start() {
 
-  try {
-    setupPageTransitions();
-  } catch (error) {
-    console.warn('COLLEST fx (page transition):', error);
-  }
+  // Page Transition dinonaktifkan sementara.
+  root.classList.remove('fx-page-leave');
 
   try {
     setupTitles();

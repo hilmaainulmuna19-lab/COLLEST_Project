@@ -11,6 +11,7 @@
 
 import {
   getSession,
+  sessionReady,
   logout,
   initials,
   isOrganizer
@@ -190,9 +191,16 @@ if (inner && burger && !inner.querySelector('.acct')) {
     }
   });
 
-  /* =========================================
+    /* =========================================
      6. TAMPILKAN AKUN SAAT HALAMAN DIMUAT
      ========================================= */
 
-  render();
-}
+  sessionReady
+    .then(() => {
+      render();
+    })
+    .catch((error) => {
+      console.error('Gagal memuat sesi akun:', error);
+      render();
+    });
+} 

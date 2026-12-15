@@ -24,9 +24,6 @@
   <!-- Mencegah judul berkedip sebelum animasi siap -->
   <script>
     document.documentElement.classList.add('fx-hold');
-    setTimeout(function () {
-      document.documentElement.classList.remove('fx-hold');
-    }, 2500);
   </script>
 
   <!-- Library animasi -->
@@ -201,7 +198,8 @@
         <div class="about__feature-list">
 
           <!-- Cari Event -->
-          <div class="about__feature">
+          <a href="events.html" class="about__feature"
+            aria-label="Buka halaman Cari Event">
 
             <div class="about__illustration" aria-hidden="true">
               <svg viewBox="0 0 100 80" fill="none">
@@ -223,11 +221,11 @@
                 divisi, jobdesk, persyaratan, dan benefit.
               </p>
             </div>
-
-          </div>
+          </a>
 
           <!-- Cari Vendor -->
-          <div class="about__feature">
+          <a href="vendors.html" class="about__feature"
+            aria-label="Buka halaman Cari Vendor">
 
             <div class="about__illustration" aria-hidden="true">
               <svg viewBox="0 0 100 80" fill="none">
@@ -249,11 +247,11 @@
                 lalu kirim pesanan melalui WhatsApp.
               </p>
             </div>
-
-          </div>
+          </a>
 
           <!-- Buat Rundown -->
-          <div class="about__feature">
+          <a href="rundown.html" class="about__feature"
+            aria-label="Buka halaman Buat Rundown">
 
             <div class="about__illustration" aria-hidden="true">
               <svg viewBox="0 0 100 80" fill="none">
@@ -277,8 +275,7 @@
                 setiap sesi, lalu salin hasilnya sebagai teks.
               </p>
             </div>
-
-          </div>
+          </a>
 
         </div>
 
@@ -506,7 +503,7 @@
                 aria-pressed="false">
 
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                  <path d="M2 12s3.6-7 10-7 10 7-10 7S2 12 2 12Z"/>
                   <circle cx="12" cy="12" r="3"/>
                 </svg>
               </button>
@@ -546,4 +543,4 @@
   <script type="module" src="js/pages/home.js"></script>
 
 </body>
-</html>
+</html> 

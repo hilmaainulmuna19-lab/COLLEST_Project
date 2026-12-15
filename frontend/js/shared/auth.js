@@ -12,19 +12,37 @@
 import { api, ApiError } from './api.js';
 import { STORAGE_KEYS } from './config.js';
 
+
 let current = null;
 
 function toSession(u) {
-  return u ? { id: u.id, username: u.username, name: u.full_name, nim: u.nim, email: u.email, role: u.role } : null;
+  return u
+    ? {
+        id: u.id,
+        username: u.username,
+        name: u.full_name,
+        nim: u.nim,
+        email: u.email,
+        role: u.role
+      }
+    : null;
 }
 
 export async function refreshSession() {
-  try { current = toSession(await api.get('/auth/me')); } catch { current = null; }
+  try {
+    current = toSession(await api.get('/auth/me'));
+  } catch {
+    current = null;
+  }
+
   return current;
 }
-await refreshSession();
+
+// Pengecekan sesi berjalan tanpa memblokir pemuatan modul.
+export const sessionReady = refreshSession();
 
 export const getSession = () => current;
+
 
 /** role: "user" (Mahasiswa) atau "organizer" (Panitia). Jika organizer, wajib sertakan panitiaCode (2FA). */
 export async function login(username, password, role, panitiaCode = '') {

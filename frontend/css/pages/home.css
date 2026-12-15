@@ -471,3 +471,26 @@
     transition: none;
   }
 }
+
+.about__feature {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.8rem, 2vw, 1.25rem);
+
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: background-color .2s ease, transform .2s ease;
+}
+
+.about__feature:hover {
+  background-color: #f8faff;
+  transform: translateY(-2px);
+}
+
+.about__feature:focus-visible {
+  outline: 2px solid #2F80ED;
+  outline-offset: 4px;
+}

@@ -1,51 +1,143 @@
+
 /**
- * COLLEST — elemen UI bersama (tile gradasi di bagian atas halaman).
- * Beranda memanggil buildTiles() ke #heroTiles; halaman dalam otomatis dipasang
- * jika <body class="has-tiles">.
+ * COLLEST — UI bersama.
+ * Mengatur tile dekoratif pada bagian atas halaman.
+ * Memuat animasi dan fitur akun yang digunakan bersama.
  */
-import './fx.js';        // animasi (dimuat paling awal, tidak menunggu sesi login)
+
+import './fx.js';
 import './account.js';
 
+/* =========================================
+   1. MEMBUAT TILE DEKORATIF
+   ========================================= */
+
 export function buildTiles(box) {
+  // Hentikan fungsi jika elemen tujuan tidak ditemukan.
   if (!box) return;
-  const w = window.innerWidth;
-  const cols = w < 560 ? 8 : w < 900 ? 11 : 15;
+
+  const width = window.innerWidth;
+
+  // Jumlah kolom menyesuaikan ukuran layar.
+  const cols = width < 560 ? 8 : width < 900 ? 11 : 15;
   const rows = 4;
+
   box.style.setProperty('--cols', cols);
-  // Biru royal di kiri, charcoal-abu di tengah, tangerine di kanan.
-  const ramp = (t) => t < 0.42 ? ['#3b82f6', '#6aa0ff', '#a9c6ff', '#dbe7ff']
-    : t < 0.72 ? ['#1d4ed8', '#262c37', '#8e9ab3', '#d5dbe8']
-    : ['#f97316', '#ff9a3d', '#ffc08a', '#ffe0c2'];
+
+  // Warna tile dari biru, abu-abu, hingga oranye.
+  const ramp = (t) => {
+    if (t < 0.42) {
+      return ['#3b82f6', '#6aa0ff', '#a9c6ff', '#dbe7ff'];
+    }
+
+    if (t < 0.72) {
+      return ['#1d4ed8', '#AEBBCF', '#8e9ab3', '#d5dbe8'];
+    }
+
+    return ['#f97316', '#ff9a3d', '#ffc08a', '#ffe0c2'];
+  };
+
+  // Angka awal agar pola tile tetap konsisten.
   let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+
   let html = '';
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const t = c / (cols - 1);
-      const empty = rnd() < 0.2 + r * 0.12;
-      const pal = ramp(t);
-      const col = pal[Math.min(3, Math.floor(rnd() * 4 + r * 0.35))];
-      const style = empty ? '' : `--t:linear-gradient(135deg,${col},${pal[3]});--o:${(0.55 + rnd() * 0.45).toFixed(2)}`;
-      const star = !empty && rnd() < 0.09 ? ` tile--star" style="${style};--s:${t > 0.7 ? '#f97316' : '#3b82f6'}` : `" style="${style}`;
-      html += `<div class="tile${star}"></div>`;
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const position = col / (cols - 1);
+      const palette = ramp(position);
+
+      // Beberapa posisi dikosongkan agar pola tidak terlalu padat.
+      const empty = random() < 0.2 + row * 0.12;
+
+      if (empty) {
+        html += '<div class="tile"></div>';
+        continue;
+      }
+
+      const colorIndex = Math.min(
+        3,
+        Math.floor(random() * 4 + row * 0.35)
+      );
+
+      const color = palette[colorIndex];
+      const opacity = (0.55 + random() * 0.45).toFixed(2);
+
+      // Sebagian tile diberi aksen bintang.
+      const isStar = random() < 0.09;
+
+      const starColor = position > 0.7
+        ? '#f97316'
+        : '#3b82f6';
+
+      const className = isStar
+        ? 'tile tile--star'
+        : 'tile';
+
+      const starStyle = isStar
+        ? `;--s:${starColor}`
+        : '';
+
+      html += `
+        <div
+          class="${className}"
+          style="
+            --t:linear-gradient(135deg, ${color}, ${palette[3]});
+            --o:${opacity}${starStyle};
+          "
+        ></div>
+      `;
     }
   }
+
+  // Memasang seluruh tile sekaligus.
   box.innerHTML = html;
 }
 
+/* =========================================
+   2. MEMANTAU PERUBAHAN UKURAN LAYAR
+   ========================================= */
+
 export function watchResize(box) {
-  let lastW = window.innerWidth;
+  if (!box) return;
+
+  let lastWidth = window.innerWidth;
+
   window.addEventListener('resize', () => {
-    if (Math.abs(window.innerWidth - lastW) > 80) { lastW = window.innerWidth; buildTiles(box); }
+    const currentWidth = window.innerWidth;
+
+    // Bangun ulang tile hanya jika perubahan lebar cukup besar.
+    if (Math.abs(currentWidth - lastWidth) > 80) {
+      lastWidth = currentWidth;
+      buildTiles(box);
+    }
   });
 }
 
-if (document.body.classList.contains('has-tiles') && !document.getElementById('heroTiles')) {
+/* =========================================
+   3. MEMASANG TILE OTOMATIS
+   ========================================= */
+
+// Hanya berjalan pada halaman yang menggunakan class has-tiles.
+if (
+  document.body.classList.contains('has-tiles') &&
+  !document.getElementById('heroTiles')
+) {
   const box = document.createElement('div');
+
   box.className = 'hero__tiles hero__tiles--page';
   box.id = 'heroTiles';
+
+  // Tile hanya dekorasi, bukan elemen interaktif.
   box.setAttribute('aria-hidden', 'true');
+
   document.body.prepend(box);
+
   buildTiles(box);
   watchResize(box);
 }

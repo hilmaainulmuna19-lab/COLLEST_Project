@@ -288,10 +288,72 @@ $('finderResults').addEventListener('click', (ev) => {
 }
 renderFinder();
 
-// Detail acara (dipakai semua vendor)
-['waSenderInput', 'waEventInput', 'waLocationInput', 'waDateInput', 'waStartInput', 'waEndInput',
- 'waParticipantsInput', 'waPunctualitySelect', 'waPreviewScope']
-  .forEach((id) => { $(id).addEventListener('input', updatePreview); $(id).addEventListener('change', updatePreview); });
+
+// Detail acara: simpan otomatis agar tidak hilang saat pindah halaman
+const EVENT_DRAFT_KEY = 'collest_vendor_event_draft';
+
+const eventFields = [
+  'waSenderInput',
+  'waEventInput',
+  'waLocationInput',
+  'waDateInput',
+  'waStartInput',
+  'waEndInput',
+  'waParticipantsInput',
+  'waPunctualitySelect'
+];
+
+// Ambil data sebelumnya dari browser
+function loadEventDraft() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(EVENT_DRAFT_KEY) || '{}');
+
+    eventFields.forEach((id) => {
+      const field = $(id);
+
+      if (field && saved[id] !== undefined) {
+        field.value = saved[id];
+      }
+    });
+  } catch (error) {
+    console.warn('Draft detail acara gagal dimuat:', error);
+  }
+}
+
+// Simpan setiap perubahan input
+function saveEventDraft() {
+  try {
+    const data = {};
+
+    eventFields.forEach((id) => {
+      data[id] = $(id).value;
+    });
+
+    localStorage.setItem(EVENT_DRAFT_KEY, JSON.stringify(data));
+  } catch (error) {
+    console.warn('Draft detail acara gagal disimpan:', error);
+  }
+}
+
+// Muat draft sebelum pengguna mulai mengisi form
+loadEventDraft();
+
+// Simpan otomatis saat input berubah
+eventFields.forEach((id) => {
+  $(id).addEventListener('input', () => {
+    saveEventDraft();
+    updatePreview();
+  });
+
+  $(id).addEventListener('change', () => {
+    saveEventDraft();
+    updatePreview();
+  });
+});
+
+// Preview scope hanya perlu memperbarui preview
+$('waPreviewScope').addEventListener('change', updatePreview);
+
 
 // Template milik vendor yang sedang aktif
 $('waPackageSelect').addEventListener('change', () => { const it = itemOf(active); if (it) { it.pkg = Number($('waPackageSelect').value) || 0; saveCart(); updatePreview(); } });

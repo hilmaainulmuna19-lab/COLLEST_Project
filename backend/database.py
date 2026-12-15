@@ -1,3 +1,4 @@
+
 """
 Koneksi Python -> MySQL/MariaDB (mysql-connector-python)
 dengan connection pool.
@@ -14,21 +15,25 @@ Semua query menggunakan parameter (%s).
 Jangan menyambungkan input pengguna langsung ke string SQL.
 """
 
-from contextlib import contextmanager
-from typing import Any
-
 import time
+from contextlib import contextmanager
+from typing import Any, Iterator, Sequence, TypedDict, cast
 import mysql.connector
-from mysql.connector import pooling, Error as MySQLError
+from mysql.connector import pooling
 from mysql.connector.errors import PoolError
 
 from config import Config
 
 
+# Bentuk satu baris hasil query dictionary cursor.
+Row = dict[str, Any]
+Params = Sequence[Any]
+
+
 _pool = None
 
 
-def _get_pool():
+def _get_pool() -> pooling.MySQLConnectionPool:
     global _pool
 
     if _pool is None:
@@ -48,7 +53,7 @@ def _get_pool():
     return _pool
 
 
-def _get_conn():
+def _get_conn() -> Any:
     """Mengambil koneksi dengan percobaan ulang ketika pool penuh."""
 
     for _ in range(100):
@@ -87,32 +92,36 @@ def ping() -> bool:
 class Tx:
     """Pembungkus cursor untuk operasi database."""
 
-    def __init__(self, cursor: Any):
+    def __init__(self, cursor: Any) -> None:
         self._cur = cursor
 
-    def all(self, sql, params=()):
-        self._cur.execute(sql, params)
-        return self._cur.fetchall()
+    def all(self, sql: str, params: Params = ()) -> list[Row]:
+        """Mengambil seluruh baris hasil query."""
 
-    def one(self, sql, params=()):
+        self._cur.execute(sql, params)
+        return cast(list[Row], self._cur.fetchall())
+
+    def one(self, sql: str, params: Params = ()) -> Row | None:
+        """Mengambil satu baris atau None jika data tidak ditemukan."""
         self._cur.execute(sql, params)
         row = self._cur.fetchone()
         self._cur.fetchall()
-        return row
 
-    def run(self, sql, params=()):
+        return cast(Row | None, row)
+
+    def run(self, sql: str, params: Params = ()) -> int:
         """Menjalankan INSERT, UPDATE, atau DELETE."""
 
         self._cur.execute(sql, params)
-        return self._cur.lastrowid
+        return cast(int, self._cur.lastrowid)
 
     @property
-    def rowcount(self):
+    def rowcount(self) -> int:
         return self._cur.rowcount
 
 
 @contextmanager
-def transaction():
+def transaction() -> Iterator[Tx]:
     """Menjalankan transaksi dengan commit dan rollback otomatis."""
 
     conn = _get_conn()
@@ -131,22 +140,28 @@ def transaction():
         conn.close()
 
 
-def fetch_all(sql, params=()):
+def fetch_all(sql: str, params: Params = ()) -> list[Row]:
+    """Mengambil seluruh baris dari database."""
+
     with transaction() as tx:
         return tx.all(sql, params)
 
 
-def fetch_one(sql, params=()):
+def fetch_one(sql: str, params: Params = ()) -> Row | None:
+    """Mengambil satu baris atau None jika tidak ditemukan."""
+
     with transaction() as tx:
         return tx.one(sql, params)
 
 
-def execute(sql, params=()):
+def execute(sql: str, params: Params = ()) -> int:
+    """Menjalankan query perubahan data."""
+
     with transaction() as tx:
         return tx.run(sql, params)
 
 
-def in_clause(values):
+def in_clause(values: Sequence[Any]) -> str:
     """Membuat placeholder untuk query IN (...)."""
 
     if not values:

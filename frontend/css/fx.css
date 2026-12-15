@@ -1,37 +1,180 @@
+
 /* ============================================================================
-   COLLEST — fx.css : gaya pendukung animasi (GSAP + ScrollTrigger, Motion, Lenis)
-   Dikendalikan oleh js/shared/fx.js. Tanpa JavaScript/library, halaman tetap tampil normal.
+   COLLEST — FX.CSS
+   Pendukung animasi GSAP, Motion, Lenis, dan Page Transition.
    ============================================================================ */
 
-/* ---------- Lenis (smooth scroll) ---------- */
-html.lenis, html.lenis body { height: auto; }
-html.lenis.lenis-smooth { scroll-behavior: auto !important; }   /* base.css memakai scroll-behavior: smooth; Lenis harus memegang kendali */
-.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
-.lenis [data-lenis-prevent], .lenis [data-lenis-prevent-wheel], .lenis [data-lenis-prevent-touch] { overscroll-behavior: contain; }
-.lenis.lenis-smooth iframe { pointer-events: none; }
 
-/* ---------- Judul per kata (GSAP) ---------- */
-.fx-word { display: inline-block; will-change: transform, opacity; }
-/* Sembunyikan judul sesaat sampai fx.js siap, supaya tidak berkedip. Kelas dilepas otomatis (maks. 2,5 dtk). */
-.fx-hold :is(.hero__title, .page-title, .about__title, .finder__title, [data-split]) { visibility: hidden; }
+/* ============================================================
+   1. LENIS — SMOOTH SCROLL
+   ============================================================ */
 
-/* ---------- Card masuk (Motion) ---------- */
-.fx-pre { opacity: 0; }
+html.lenis,
+html.lenis body {
+  height: auto;
+}
 
-/* ---------- Hover card (Motion mengatur translateY + scale; CSS mengatur shadow & border) ---------- */
-.fx-motion .card, .fx-motion .ev-card, .fx-motion .fr-card { will-change: auto; }
-.fx-motion .card { transition: border-color 180ms ease, box-shadow 180ms ease; }
-.fx-motion .card:hover, .fx-motion .ev-card:hover { transform: none; }
-.fx-motion .ev-card { transition: box-shadow 220ms ease; }
-.fx-motion .fr-card { box-shadow: var(--shadow-sm); }
-.fx-motion .fr-card:hover { box-shadow: 0 18px 34px -16px rgba(15, 45, 91, 0.35); }
-.fx-motion .card:hover { box-shadow: 0 18px 34px -16px rgba(15, 45, 91, 0.35); }
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
 
-/* ---------- Tombol & elemen interaktif: transisi seragam ---------- */
-:is(.btn, .btn-main, .home-search__btn, .fr-btn, .ev-btn, .ev-join, .acct__btn, .ord-tab):active:not(:disabled) { transform: scale(0.97); }
-:is(.btn, .btn-main, .home-search__btn, .fr-btn, .ev-btn, .ev-join):focus-visible { outline: 3px solid #FF8A3D; outline-offset: 2px; }
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   2. JUDUL — ANIMASI PER KATA
+   ============================================================ */
+
+.fx-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Sembunyikan judul hanya selama fx.js mempersiapkan animasi. */
+.fx-hold :is(
+  .hero__title,
+  .page-title,
+  .about__title,
+  .finder__title,
+  [data-split]
+) {
+  visibility: hidden;
+}
+
+
+/* ============================================================
+   3. CARD — HOVER
+   Card tidak lagi disembunyikan sebelum animasi masuk.
+   ============================================================ */
+
+.fx-motion .card,
+.fx-motion .ev-card,
+.fx-motion .fr-card {
+  will-change: auto;
+}
+
+.fx-motion .card {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.fx-motion .card:hover,
+.fx-motion .ev-card:hover {
+  transform: none;
+}
+
+.fx-motion .ev-card {
+  transition: box-shadow 220ms ease;
+}
+
+.fx-motion .fr-card {
+  box-shadow: var(--shadow-sm);
+}
+
+.fx-motion .fr-card:hover {
+  box-shadow: 0 18px 34px -16px rgba(15, 45, 91, 0.35);
+}
+
+.fx-motion .card:hover {
+  box-shadow: 0 18px 34px -16px rgba(15, 45, 91, 0.35);
+}
+
+
+/* ============================================================
+   4. TOMBOL DAN ELEMEN INTERAKTIF
+   ============================================================ */
+
+:is(
+  .btn,
+  .btn-main,
+  .home-search__btn,
+  .fr-btn,
+  .ev-btn,
+  .ev-join,
+  .acct__btn,
+  .ord-tab
+):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:is(
+  .btn,
+  .btn-main,
+  .home-search__btn,
+  .fr-btn,
+  .ev-btn,
+  .ev-join
+):focus-visible {
+  outline: 3px solid #FF8A3D;
+  outline-offset: 2px;
+}
+
+
+/* ============================================================
+   5. PAGE TRANSITION
+   Fade ketika halaman masuk dan keluar.
+   ============================================================ */
+
+@keyframes fx-page-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Animasi ketika halaman baru dibuka. */
+html.fx-page-ready body {
+  animation: fx-page-enter 220ms ease-out both;
+}
+
+/* Animasi ketika pengguna berpindah halaman. */
+html.fx-page-ready.fx-page-leave body {
+  animation: none;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+
+/* ============================================================
+   6. REDUCED MOTION
+   Hormati pengaturan aksesibilitas pengguna.
+   ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-pre { opacity: 1; }
-  .fx-hold :is(.hero__title, .page-title, .about__title, .finder__title, [data-split]) { visibility: visible; }
+
+  .fx-hold :is(
+    .hero__title,
+    .page-title,
+    .about__title,
+    .finder__title,
+    [data-split]
+  ) {
+    visibility: visible;
+  }
+
+  html.fx-page-ready body {
+    animation: none;
+  }
+
+  html.fx-page-ready.fx-page-leave body {
+    opacity: 1;
+    transition: none;
+  }
+
 }

@@ -17,6 +17,7 @@ USE db_collest;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+
 -- Hapus dari anak ke induk agar skrip bisa dijalankan ulang
 DROP VIEW  IF EXISTS v_application_details;
 DROP VIEW  IF EXISTS v_event_overview;
